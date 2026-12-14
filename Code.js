@@ -15,7 +15,7 @@
 var CFG = {
   // Biarkan kosong bila script ini terpasang DI DALAM spreadsheet (Extensions > Apps Script).
   // Isi ID spreadsheet (bagian URL antara /d/ dan /edit) bila script berdiri sendiri.
-  SPREADSHEET_ID: '',
+  SPREADSHEET_ID: '1HzUmWoWHyJ-8eFHUiX9xivWFJ-TTi42QyIFn5rg2r1Y',
 
   SHEET_MASTER: 'MASTER BILLER',
   SHEET_DATA: 'DATA INPUT',
