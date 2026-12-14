@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Data Biller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4FAF7;
+    --surface:#FFFFFF;
+    --ink:#0A2A21;
+    --muted:#57756A;
+    --line:rgba(6,78,59,.13);
+    --line-strong:rgba(6,78,59,.24);
+    --field:#6C9385;          /* garis input — kontras 3,4:1 di atas putih */
+    --brand:#0E9F6E;
+    --brand-dark:#047857;
+    --brand-2:#10B981;
+    --soft:#EDF8F2;
+    --soft-2:#F7FCF9;
+    --teal:#0E7490;
+    --amber:#D97706;
+    --danger:#DC2626;
+    --danger-bg:#FEF2F2;
+    --ok-bg:#ECFDF5;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(6,78,59,.05), 0 10px 28px rgba(6,78,59,.07);
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+    font-size:15px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button,input,select{font-family:inherit;}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:28px 22px 56px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:26px;}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0;}
+  .logo{width:46px;height:46px;border-radius:13px;background:var(--brand-dark);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(4,120,87,.28);}
+  .logo svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.2;}
+  .brand p{margin:2px 0 0;font-size:13px;color:var(--muted);}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--brand-2);flex:none;}
+  .chip.demo .dot{background:var(--amber);}
+  .link-btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--brand-dark);text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s;}
+  .link-btn:hover{background:var(--soft);border-color:var(--line-strong);}
+  .link-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);gap:24px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:24px;min-width:0;}
+  @media (max-width:960px){
+    .layout{grid-template-columns:minmax(0,1fr);}
+  }
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+  .card-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;}
+  .card-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted);}
+  .pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--brand-dark);font-size:12.5px;font-weight:700;white-space:nowrap;}
+
+  /* ---------- Form ---------- */
+  .form{display:flex;flex-direction:column;gap:18px;}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+  .field > label{font-size:11.5px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;color:var(--muted);}
+  .req{color:var(--danger);}
+  .input,select.input{
+    width:100%;height:46px;padding:0 13px;border:1.5px solid var(--field);border-radius:11px;
+    background:var(--surface);color:var(--ink);font-size:15px;font-weight:500;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  select.input{
+    appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2357756A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  .input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(14,159,110,.16);}
+  .input:disabled{background:#F1F5F3;color:var(--muted);}
+  .input.num{font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .hint{font-size:12px;color:var(--muted);}
+  .hint.warn{color:var(--amber);font-weight:600;}
+
+  /* ---------- Upload ---------- */
+  .dropzone{
+    display:block;position:relative;border:1.5px dashed var(--field);border-radius:13px;
+    background:var(--soft-2);padding:18px 14px;cursor:pointer;text-align:center;
+    transition:border-color .15s,background .15s;
+  }
+  .dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--soft);}
+  .dropzone.has-file{border-style:solid;border-color:var(--brand);background:var(--surface);padding:12px;text-align:left;cursor:default;}
+  .dz-empty{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .dz-empty svg{width:26px;height:26px;stroke:var(--brand);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .dz-title{font-size:13.5px;font-weight:700;color:var(--brand-dark);}
+  .dz-sub{font-size:11.5px;color:var(--muted);}
+  .dz-preview{display:flex;align-items:center;gap:13px;}
+  .dz-preview img{width:78px;height:78px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--soft);flex:none;display:block;}
+  .dz-meta{min-width:0;flex:1;}
+  .dz-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dz-size{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .dz-remove{flex:none;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s,border-color .15s;}
+  .dz-remove:hover{background:var(--danger-bg);color:var(--danger);border-color:rgba(220,38,38,.3);}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 20px;
+    border:none;border-radius:12px;background:var(--brand-dark);color:#fff;font-size:15px;font-weight:700;
+    cursor:pointer;transition:background .15s,box-shadow .15s,transform .05s;width:100%;
+  }
+  .btn:hover{background:#036B4E;}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible,.link-btn:focus-visible,.dz-remove:focus-visible,.btn-ghost:focus-visible,.mini-btn:focus-visible{outline:2px solid var(--brand-dark);outline-offset:2px;}
+  .btn:disabled{background:#9DC9B9;cursor:not-allowed;}
+  .btn-ghost{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;
+    border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--brand-dark);
+    font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap;
+  }
+  .btn-ghost:hover{background:var(--soft);}
+  .btn-ghost:disabled{opacity:.5;cursor:not-allowed;}
+  .spinner{width:17px;height:17px;border-radius:50%;border:2.4px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;display:none;flex:none;}
+  .btn.loading .spinner{display:block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Messages ---------- */
+  .msg{display:none;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.45;border:1px solid transparent;word-break:break-word;}
+  .msg.show{display:block;}
+  .msg.error{background:var(--danger-bg);border-color:rgba(220,38,38,.25);color:#B91C1C;}
+  .msg.ok{background:var(--ok-bg);border-color:rgba(14,159,110,.28);color:var(--brand-dark);}
+  .msg.info{background:#EFF6FF;border-color:rgba(37,99,235,.22);color:#1D4ED8;}
+
+  /* ---------- Summary ---------- */
+  .sum-list{display:flex;flex-direction:column;gap:14px;max-height:360px;overflow-y:auto;padding-right:4px;}
+  .sum-item{display:flex;flex-direction:column;gap:6px;}
+  .sum-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .sum-name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sum-n{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--brand-dark);flex:none;}
+  .sum-bar{height:7px;border-radius:999px;background:var(--soft);overflow:hidden;}
+  .sum-bar i{display:block;height:100%;border-radius:999px;background:var(--brand);min-width:2px;}
+  .sum-more{margin-top:2px;border-top:1px solid var(--line);padding-top:12px;}
+  .sum-more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px;}
+  .sum-more summary::-webkit-details-marker{display:none;}
+  .sum-more summary::before{content:'▸';font-size:11px;transition:transform .15s;}
+  .sum-more[open] summary::before{transform:rotate(90deg);}
+  .sum-more[open] summary{margin-bottom:14px;}
+  .sum-more .sum-item{opacity:.78;}
+  .empty-inline{margin:0;font-size:13px;color:var(--muted);padding:6px 0;}
+
+  /* ---------- Table card ---------- */
+  .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:16px;}
+  @media (max-width:760px){
+    .filters{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .filters .filter-reset{grid-column:1 / -1;}
+    .filters .filter-reset .btn-ghost{width:100%;}
+  }
+  .filters .field > label{font-size:11px;}
+  .filters .input{height:42px;font-size:14px;}
+  .table-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .table-meta span{font-size:12.5px;color:var(--muted);font-weight:500;}
+
+  .table-scroll{border:1px solid var(--line);border-radius:13px;overflow:auto;max-height:520px;background:var(--surface);transition:opacity .15s;}
+  .table-scroll.is-loading{opacity:.45;pointer-events:none;}
+  table.data{width:100%;border-collapse:collapse;min-width:640px;}
+  table.data th{
+    position:sticky;top:0;z-index:2;background:var(--soft);color:var(--muted);
+    font-size:11px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;
+    text-align:left;padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--line);
+  }
+  table.data td{padding:9px 14px;border-top:1px solid var(--line);font-size:13.5px;vertical-align:middle;}
+  table.data tbody tr:first-child td{border-top:none;}
+  table.data tbody tr:hover td{background:var(--soft-2);}
+  .c-foto{width:64px;}
+  .thumb{width:44px;height:44px;border-radius:9px;object-fit:cover;border:1px solid var(--line);background:var(--soft);display:block;transition:transform .12s;}
+  .thumb:hover{transform:scale(1.08);}
+  .c-biller{font-weight:600;}
+  .c-idpel{font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap;}
+  .c-tgl,.c-waktu{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;}
+  td.no-data{padding:34px 16px;text-align:center;color:var(--muted);font-size:13.5px;}
+  .muted-dash{color:var(--muted);}
+
+  .state{padding:38px 16px;text-align:center;color:var(--muted);font-size:13.5px;display:none;}
+  .state.show{display:block;}
+  .state .spinner{display:inline-block;border-color:rgba(14,159,110,.25);border-top-color:var(--brand);margin-bottom:10px;width:22px;height:22px;}
+  .state.error{color:#B91C1C;}
+  .state .btn-ghost{margin-top:12px;}
+  .load-more-row{display:flex;justify-content:center;margin-top:16px;}
+  .load-more-row[hidden]{display:none;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:50;
+    background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:600;
+    box-shadow:0 12px 32px rgba(10,42,33,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:min(92vw,420px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.err{background:#991B1B;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6l1 3h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3l1-3z"/><circle cx="12" cy="13" r="3.4"/></svg>
+      </div>
+      <div>
+        <h1>Input Data Biller</h1>
+        <p>Catat transaksi biller lengkap dengan foto bukti</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="chip" id="statusChip"><span class="dot"></span><span id="statusText">Terhubung ke Google Sheets</span></span>
+      <a class="link-btn" id="ssLink" href="#" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+        Buka spreadsheet
+      </a>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============ KIRI: FORM ============ -->
+    <section class="card" aria-labelledby="formTitle">
+      <div class="card-head">
+        <div>
+          <h2 id="formTitle">Form Input</h2>
+          <p>Semua kolom wajib diisi sebelum menyimpan.</p>
+        </div>
+      </div>
+
+      <form class="form" id="form" novalidate>
+        <div class="field">
+          <label for="biller">NAMA BILLER <span class="req">*</span></label>
+          <select class="input" id="biller" required>
+            <option value="">— Pilih biller —</option>
+          </select>
+          <div class="hint warn" id="billerEmpty" hidden>Sheet “MASTER BILLER” masih kosong. Tambahkan nama biller di kolom A, lalu muat ulang halaman ini.</div>
+        </div>
+
+        <div class="field">
+          <label for="idpel">IDPEL <span class="req">*</span></label>
+          <input class="input num" id="idpel" type="text" inputmode="numeric" autocomplete="off"
+                 maxlength="25" placeholder="Contoh: 123456789012" required>
+          <div class="hint">Angka saja, tanpa spasi atau tanda hubung.</div>
+        </div>
+
+        <div class="field">
+          <label for="tanggal">TGL TRANSAKSI <span class="req">*</span></label>
+          <input class="input" id="tanggal" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="fotoInput">FOTO <span class="req">*</span></label>
+          <label class="dropzone" id="dropzone" for="fotoInput">
+            <input type="file" id="fotoInput" accept="image/*" hidden>
+            <div class="dz-empty" id="dzEmpty">
+              <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.3"/></svg>
+              <div class="dz-title">Tap untuk pilih / ambil foto</div>
+              <div class="dz-sub">JPG, PNG, atau WEBP · otomatis dikompres</div>
+            </div>
+            <div class="dz-preview" id="dzPreview" hidden>
+              <img id="fotoImg" alt="Pratinjau foto">
+              <div class="dz-meta">
+                <div class="dz-name" id="fotoName"></div>
+                <div class="dz-size" id="fotoSize"></div>
+              </div>
+              <button type="button" class="dz-remove" id="fotoRemove" aria-label="Hapus foto">✕</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="msg" id="formMsg" role="alert"></div>
+
+        <button type="submit" class="btn" id="saveBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="saveBtnText">Simpan Data</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ KANAN: RINGKASAN + TABEL ============ -->
+    <div class="col">
+
+      <section class="card" aria-labelledby="sumTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="sumTitle">Ringkasan per Biller</h2>
+            <p id="sumHint">Semua data</p>
+          </div>
+          <span class="pill" id="sumTotal">0 data</span>
+        </div>
+        <div class="sum-list" id="sumList">
+          <p class="empty-inline">Memuat ringkasan…</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tableTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="tableTitle">Data Terbaru</h2>
+            <p>Urut dari input paling baru</p>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div class="field">
+            <label for="fFrom">Dari tanggal</label>
+            <input class="input" id="fFrom" type="date">
+          </div>
+          <div class="field">
+            <label for="fTo">Sampai tanggal</label>
+            <input class="input" id="fTo" type="date">
+          </div>
+          <div class="field">
+            <label for="fBiller">Biller</label>
+            <select class="input" id="fBiller"><option value="">Semua biller</option></select>
+          </div>
+          <div class="field filter-reset">
+            <button type="button" class="btn-ghost" id="btnReset">Reset filter</button>
+          </div>
+        </div>
+
+        <div class="table-meta">
+          <span id="tableHint">Memuat…</span>
+        </div>
+
+        <div class="state" id="stateLoading">
+          <div class="spinner" aria-hidden="true"></div>
+          <div>Memuat data dari Google Sheets…</div>
+        </div>
+
+        <div class="state error" id="stateError">
+          <div id="stateErrorText">Gagal memuat data.</div>
+          <button type="button" class="btn-ghost" id="btnRetry">Coba lagi</button>
+        </div>
+
+        <div class="table-scroll" id="tableScroll" hidden>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nama Biller</th>
+                <th>IDPEL</th>
+                <th>Tgl Transaksi</th>
+                <th>Waktu Input</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="load-more-row" id="loadMoreRow" hidden>
+          <button type="button" class="btn-ghost" id="btnLoadMore">Muat lebih banyak</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+ *  INPUT DATA BILLER — front-end
+ *  Di Apps Script, data diambil lewat google.script.run (Code.gs).
+ *  Saat file ini dibuka di luar Apps Script, dipakai MODE PRATINJAU
+ *  dengan data contoh supaya tampilan & alur bisa dicoba tanpa deploy.
+ * ===================================================================== */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var S = {
+    billers: [],
+    rows: [],
+    summary: [],
+    total: 0,
+    totalAll: 0,
+    limit: 200,
+    filter: { from: '', to: '', biller: '' },
+    foto: null,
+    loaded: false,
+    saving: false,
+    loading: false
+  };
+
+  /* ---------------- util ---------------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  var nf = typeof Intl !== 'undefined' && Intl.NumberFormat ? new Intl.NumberFormat('id-ID') : { format: function (n) { return String(n); } };
+  function fmtNum(n) { return nf.format(Number(n) || 0); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function bytesText(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return Math.round(n / 1024) + ' KB';
+    return (n / 1048576).toFixed(1) + ' MB';
+  }
+  function tglID(key) { // yyyy-mm-dd -> dd/mm/yyyy
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key || '');
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  }
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('err', !!isErr);
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3800);
+  }
+
+  /* ---------------- server bridge ---------------- */
+  function hasGAS() {
+    return !!(window.google && google.script && google.script.run);
+  }
+  function api(fn, arg) {
+    return new Promise(function (resolve, reject) {
+      if (!hasGAS()) {
+        setTimeout(function () {
+          try { resolve(demoApi(fn, arg)); } catch (e) { reject(e); }
+        }, 180);
+        return;
+      }
+      var runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (err) {
+          reject(new Error(err && err.message ? err.message : String(err)));
+        });
+      if (arg === undefined) runner[fn]();
+      else runner[fn](arg);
+    });
+  }
+
+  /* =====================================================================
+   *  MODE PRATINJAU (hanya dipakai bila google.script.run tidak ada)
+   * ===================================================================== */
+  var DEMO = (function () {
+    var billers = ['ANDI SAPUTRA', 'BUDI SANTOSO', 'CITRA LESTARI', 'DEWI ANGGRAINI', 'EKO PRASETYO'];
+    var seed = 987654321;
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    var rows = [];
+    var now = new Date();
+    for (var i = 0; i < 46; i++) {
+      var daysAgo = Math.floor(rnd() * 14);
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+      var key = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      var biller = billers[Math.floor(rnd() * billers.length)];
+      var id = '';
+      for (var k = 0; k < 12; k++) id += Math.floor(rnd() * 10);
+      var hue = Math.floor(rnd() * 360);
+      rows.push({
+        biller: biller,
+        idpel: id,
+        tglKey: key,
+        tglText: pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(),
+        ts: pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' +
+            pad2(8 + Math.floor(rnd() * 9)) + ':' + pad2(Math.floor(rnd() * 60)),
+        foto: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
+          '<rect width="160" height="160" fill="hsl(' + hue + ',42%,58%)"/>' +
+          '<text x="80" y="90" font-family="Arial" font-size="24" fill="#ffffff" text-anchor="middle">FOTO</text></svg>')
+      });
+    }
+    rows.sort(function (a, b) { return a.tglKey < b.tglKey ? -1 : a.tglKey > b.tglKey ? 1 : 0; });
+    return { billers: billers, rows: rows };
+  })();
+
+  function demoDashboard(filter) {
+    filter = filter || {};
+    var fB = (filter.biller || '').toUpperCase();
+    var from = filter.from || '', to = filter.to || '';
+    var matched = DEMO.rows.filter(function (r) {
+      return (!fB || r.biller.toUpperCase() === fB) && (!from || r.tglKey >= from) && (!to || r.tglKey <= to);
+    });
+    var counts = {};
+    if (fB) {
+      var label = fB;
+      DEMO.billers.forEach(function (b) { if (b.toUpperCase() === fB) label = b; });
+      counts[fB] = { biller: label, n: 0 };
+    } else {
+      DEMO.billers.forEach(function (b) { counts[b.toUpperCase()] = { biller: b, n: 0 }; });
+    }
+    matched.forEach(function (r) {
+      var k = r.biller.toUpperCase();
+      if (!counts[k]) counts[k] = { biller: r.biller, n: 0 };
+      counts[k].n++;
+    });
+    var summary = Object.keys(counts).map(function (k) { return counts[k]; });
+    summary.sort(function (a, b) { return b.n - a.n || a.biller.localeCompare(b.biller); });
+    var limit = parseInt(filter.limit, 10) || 200;
+    var rows = matched.slice().reverse().slice(0, limit);
+    return {
+      ok: true, billers: DEMO.billers, rows: rows, total: matched.length,
+      totalAll: DEMO.rows.length, shown: rows.length, limit: limit, summary: summary, spreadsheetUrl: ''
+    };
+  }
+
+  function demoApi(fn, arg) {
+    if (fn === 'getDashboard') return demoDashboard(arg);
+    if (fn === 'saveEntry') {
+      var p = arg || {};
+      var f = p.foto || {};
+      if (!p.biller) return { ok: false, error: 'NAMA BILLER wajib dipilih.' };
+      if (!/^[0-9A-Za-z]{6,25}$/.test(p.idpel || '')) return { ok: false, error: 'IDPEL tidak valid — gunakan 6–25 angka/huruf tanpa spasi.' };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(p.tanggal || '')) return { ok: false, error: 'TGL TRANSAKSI wajib diisi.' };
+      if (p.tanggal > todayStr()) return { ok: false, error: 'TGL TRANSAKSI tidak boleh di masa depan.' };
+      if (!f.dataUrl) return { ok: false, error: 'FOTO wajib diunggah.' };
+      for (var i = 0; i < DEMO.rows.length; i++) {
+        var r = DEMO.rows[i];
+        if (r.biller.toUpperCase() === p.biller.toUpperCase() && r.idpel === p.idpel && r.tglKey === p.tanggal) {
+          return { ok: false, error: 'Data sudah ada: IDPEL ' + p.idpel + ' untuk ' + p.biller + ' pada ' + r.tglText + ' sudah diinput (' + r.ts + ').' };
+        }
+      }
+      var now = new Date();
+      DEMO.rows.push({
+        biller: p.biller, idpel: p.idpel, tglKey: p.tanggal, tglText: tglID(p.tanggal),
+        ts: pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
+        foto: f.dataUrl
+      });
+      return {
+        ok: true,
+        saved: { biller: p.biller, idpel: p.idpel, tglText: tglID(p.tanggal) },
+        dashboard: demoDashboard(p.filter || {})
+      };
+    }
+    return { ok: false, error: 'Fungsi tidak dikenal: ' + fn };
+  }
+
+  /* =====================================================================
+   *  RENDER
+   * ===================================================================== */
+  function fillBillerSelects() {
+    var fsel = $('fBiller');
+    var cur = fsel.value;
+    fsel.innerHTML = '<option value="">Semua biller</option>' + S.billers.map(function (b) {
+      return '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+    }).join('');
+    if (Array.prototype.some.call(fsel.options, function (o) { return o.value === cur; })) fsel.value = cur;
+    else { fsel.value = ''; if (cur) S.filter.biller = ''; }
+
+    var bsel = $('biller');
+    var cur2 = bsel.value;
+    bsel.innerHTML = '<option value="">— Pilih biller —</option>' + S.billers.map(function (b) {
+      return '<option value="' + esc(b) + '">' + esc(b) + '</option>';
+    }).join('');
+    if (Array.prototype.some.call(bsel.options, function (o) { return o.value === cur2; })) bsel.value = cur2;
+
+    var empty = S.billers.length === 0;
+    $('billerEmpty').hidden = !empty;
+    $('saveBtn').disabled = empty || S.saving;
+  }
+
+  function renderSummary() {
+    var wrap = $('sumList');
+    var active = !!(S.filter.from || S.filter.to || S.filter.biller);
+    $('sumHint').textContent = active ? 'Mengikuti filter tabel di bawah' : 'Semua data';
+    $('sumTotal').textContent = fmtNum(S.total) + ' data';
+
+    var list = S.summary || [];
+    if (!list.length) {
+      wrap.innerHTML = '<p class="empty-inline">Belum ada biller di sheet “MASTER BILLER”.</p>';
+      return;
+    }
+    var withData = list.filter(function (x) { return x.n > 0; });
+    var zero = list.filter(function (x) { return x.n === 0; });
+    var max = 1;
+    list.forEach(function (x) { if (x.n > max) max = x.n; });
+
+    function itemHTML(x) {
+      var pct = x.n > 0 ? Math.max(2, (x.n / max) * 100) : 0;
+      return '<div class="sum-item">' +
+        '<div class="sum-top"><span class="sum-name" title="' + esc(x.biller) + '">' + esc(x.biller) + '</span>' +
+        '<span class="sum-n">' + fmtNum(x.n) + '</span></div>' +
+        '<div class="sum-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '</div>';
+    }
+
+    var html = withData.length
+      ? withData.map(itemHTML).join('')
+      : '<p class="empty-inline">Belum ada data untuk filter ini.</p>';
+    if (zero.length) {
+      html += '<details class="sum-more"><summary>Biller tanpa data (' + zero.length + ')</summary>' +
+              zero.map(itemHTML).join('') + '</details>';
+    }
+    wrap.innerHTML = html;
+  }
+
+  function fotoThumb(url) {
+    if (!url) return '';
+    if (url.indexOf('data:') === 0) return url;
+    var m = /\/(?:d\/|id=)([\w-]{20,})/.exec(url);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w160';
+    return url;
+  }
+
+  function renderTable() {
+    var tbody = $('tbody');
+    var active = !!(S.filter.from || S.filter.to || S.filter.biller);
+
+    $('tableHint').textContent = S.total > S.rows.length
+      ? 'Menampilkan ' + fmtNum(S.rows.length) + ' dari ' + fmtNum(S.total) + ' data' + (active ? ' (terfilter)' : '')
+      : fmtNum(S.total) + ' data' + (active ? ' (terfilter)' : '');
+
+    $('loadMoreRow').hidden = S.rows.length >= S.total;
+
+    if (!S.rows.length) {
+      tbody.innerHTML = '<tr><td class="no-data" colspan="5">' +
+        (active ? 'Tidak ada data yang cocok dengan filter ini.' : 'Belum ada data masuk. Isi form di samping untuk menambah data pertama.') +
+        '</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = S.rows.map(function (r) {
+      var thumb = fotoThumb(r.foto);
+      var fotoCell;
+      if (thumb) {
+        fotoCell = '<a href="' + esc(r.foto) + '" target="_blank" rel="noopener" title="Buka foto ukuran penuh">' +
+          '<img class="thumb" src="' + esc(thumb) + '" alt="Foto ' + esc(r.idpel) + '" loading="lazy" ' +
+          '></a>';
+      } else {
+        fotoCell = '<span class="muted-dash">—</span>';
+      }
+      return '<tr>' +
+        '<td class="c-foto">' + fotoCell + '</td>' +
+        '<td class="c-biller">' + esc(r.biller || '—') + '</td>' +
+        '<td class="c-idpel">' + esc(r.idpel || '—') + '</td>' +
+        '<td class="c-tgl">' + esc(r.tglText || '—') + '</td>' +
+        '<td class="c-waktu">' + esc(r.ts || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function applyDashboard(res) {
+    S.billers = res.billers || [];
+    S.rows = res.rows || [];
+    S.summary = res.summary || [];
+    S.total = res.total || 0;
+    S.totalAll = res.totalAll || 0;
+    S.limit = res.limit || S.limit;
+    S.loaded = true;
+
+    if (res.spreadsheetUrl) {
+      var link = $('ssLink');
+      link.href = res.spreadsheetUrl;
+      link.hidden = false;
+    }
+
+    fillBillerSelects();
+    renderSummary();
+    renderTable();
+  }
+
+  /* =====================================================================
+   *  LOAD DATA
+   * ===================================================================== */
+  function setLoading(on) {
+    S.loading = on;
+    var scroll = $('tableScroll');
+    if (on) {
+      $('stateError').classList.remove('show');
+      $('stateLoading').classList.toggle('show', !S.loaded);
+      $('tableHint').textContent = 'Memuat…';
+    } else {
+      $('stateLoading').classList.remove('show');
+    }
+    scroll.classList.toggle('is-loading', on && S.loaded);
+    if (S.loaded) scroll.hidden = false;
+    $('btnLoadMore').disabled = on;
+    $('btnReset').disabled = on;
+  }
+
+  function showLoadError(msg) {
+    $('stateLoading').classList.remove('show');
+    $('stateError').classList.add('show');
+    $('stateErrorText').textContent = msg || 'Gagal memuat data.';
+    $('tableScroll').hidden = true;
+    $('loadMoreRow').hidden = true;
+    $('tableHint').textContent = 'Gagal memuat';
+    $('sumHint').textContent = 'Gagal memuat';
+    $('sumList').innerHTML = '<p class="empty-inline">Data ringkasan belum bisa dimuat.</p>';
+  }
+
+  function load(opts) {
+    opts = opts || {};
+    if (!opts.keepLimit) S.limit = 200;
+    setLoading(true);
+
+    var arg = { from: S.filter.from, to: S.filter.to, biller: S.filter.biller, limit: S.limit };
+    return api('getDashboard', arg).then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Gagal memuat data.');
+      $('stateError').classList.remove('show');
+      S.loaded = true;
+      applyDashboard(res);
+      setLoading(false);
+      $('tableScroll').hidden = false;
+    }).catch(function (err) {
+      setLoading(false);
+      showLoadError(err && err.message ? err.message : String(err));
+    });
+  }
+
+  /* =====================================================================
+   *  FOTO: pilih, kompres, pratinjau
+   * ===================================================================== */
+  function readDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = function () { reject(new Error('read')); };
+      r.readAsDataURL(file);
+    });
+  }
+  function loadImg(src) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('img')); };
+      im.src = src;
+    });
+  }
+  function compressImage(file) {
+    return readDataURL(file).then(function (raw) {
+      return loadImg(raw);
+    }).then(function (img) {
+      var MAX = 1600;
+      var w = img.naturalWidth || img.width || 800;
+      var h = img.naturalHeight || img.height || 600;
+      var scale = Math.min(1, MAX / Math.max(w, h));
+      w = Math.max(1, Math.round(w * scale));
+      h = Math.max(1, Math.round(h * scale));
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      var q = 0.85;
+      var out = c.toDataURL('image/jpeg', q);
+      // Jaga ukuran kiriman tetap kecil (google.script.run punya batas ukuran parameter).
+      while (out.length > 1.8 * 1048576 && q > 0.55) {
+        q -= 0.1;
+        out = c.toDataURL('image/jpeg', q);
+      }
+      if (out.length > 2.6 * 1048576) throw new Error('too-big');
+      return {
+        dataUrl: out,
+        name: file.name || 'foto.jpg',
+        width: w,
+        height: h,
+        bytes: Math.round(out.length * 0.75),
+        original: file.size || 0
+      };
+    });
+  }
+
+  function renderFotoPreview() {
+    var dz = $('dropzone');
+    var has = !!S.foto;
+    dz.classList.toggle('has-file', has);
+    $('dzEmpty').hidden = has;
+    $('dzPreview').hidden = !has;
+    if (has) {
+      $('fotoImg').src = S.foto.dataUrl;
+      $('fotoName').textContent = S.foto.name;
+      $('fotoSize').textContent = S.foto.width + '×' + S.foto.height + ' · ' + bytesText(S.foto.bytes) +
+        (S.foto.original ? ' (asli ' + bytesText(S.foto.original) + ')' : '');
+    } else {
+      $('fotoImg').removeAttribute('src');
+    }
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    hideFormMsg();
+    if (!/^image\//.test(file.type || '')) {
+      showFormMsg('error', 'File harus berupa gambar (JPG, PNG, atau WEBP).');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      showFormMsg('error', 'Foto terlalu besar (maks 25 MB sebelum dikompres).');
+      return;
+    }
+    $('dzEmpty').querySelector('.dz-title').textContent = 'Mengompres foto…';
+    compressImage(file).then(function (out) {
+      S.foto = out;
+      renderFotoPreview();
+    }).catch(function (err) {
+      S.foto = null;
+      renderFotoPreview();
+      showFormMsg('error', err && err.message === 'too-big'
+        ? 'Foto masih terlalu besar setelah dikompres — coba foto lain atau perkecil resolusinya.'
+        : 'Foto tidak bisa dibaca — coba pilih file lain.');
+    }).then(function () {
+      $('dzEmpty').querySelector('.dz-title').textContent = 'Tap untuk pilih / ambil foto';
+      $('fotoInput').value = '';
+    });
+  }
+
+  /* =====================================================================
+   *  PESAN DI FORM
+   * ===================================================================== */
+  function showFormMsg(kind, text) {
+    var el = $('formMsg');
+    el.className = 'msg show ' + kind;
+    el.textContent = text;
+  }
+  function hideFormMsg() {
+    var el = $('formMsg');
+    el.className = 'msg';
+    el.textContent = '';
+  }
+
+  /* =====================================================================
+   *  SIMPAN
+   * ===================================================================== */
+  function validateForm() {
+    var biller = $('biller').value;
+    if (!biller) return { field: 'biller', msg: 'NAMA BILLER wajib dipilih.' };
+
+    var idpel = $('idpel').value.replace(/[^0-9A-Za-z]/g, '');
+    $('idpel').value = idpel;
+    if (!idpel) return { field: 'idpel', msg: 'IDPEL wajib diisi.' };
+    if (!/^[0-9A-Za-z]{6,25}$/.test(idpel)) return { field: 'idpel', msg: 'IDPEL tidak valid — gunakan 6–25 angka tanpa spasi.' };
+
+    var tanggal = $('tanggal').value;
+    if (!tanggal) return { field: 'tanggal', msg: 'TGL TRANSAKSI wajib diisi.' };
+    if (tanggal > todayStr()) return { field: 'tanggal', msg: 'TGL TRANSAKSI tidak boleh di masa depan.' };
+
+    if (!S.foto || !S.foto.dataUrl) return { field: 'foto', msg: 'FOTO wajib diunggah.' };
+
+    return { ok: true, data: { biller: biller, idpel: idpel, tanggal: tanggal } };
+  }
+
+  function setSaving(on) {
+    S.saving = on;
+    var btn = $('saveBtn');
+    btn.classList.toggle('loading', on);
+    btn.disabled = on || S.billers.length === 0;
+    $('saveBtnText').textContent = on ? 'Menyimpan…' : 'Simpan Data';
+    ['biller', 'idpel', 'tanggal', 'fotoInput', 'fotoRemove'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.disabled = on;
+    });
+  }
+
+  function focusField(field) {
+    var map = { biller: 'biller', idpel: 'idpel', tanggal: 'tanggal', foto: 'fotoInput' };
+    var el = $(map[field] || 'idpel');
+    if (!el) return;
+    try { el.focus({ preventScroll: false }); } catch (e) { try { el.focus(); } catch (e2) {} }
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    if (S.saving) return;
+    hideFormMsg();
+
+    var v = validateForm();
+    if (!v.ok) {
+      showFormMsg('error', v.msg);
+      focusField(v.field);
+      return;
+    }
+
+    setSaving(true);
+    var payload = {
+      biller: v.data.biller,
+      idpel: v.data.idpel,
+      tanggal: v.data.tanggal,
+      foto: { dataUrl: S.foto.dataUrl, name: S.foto.name },
+      filter: { from: S.filter.from, to: S.filter.to, biller: S.filter.biller, limit: S.limit }
+    };
+
+    api('saveEntry', payload).then(function (res) {
+      setSaving(false);
+      if (!res || !res.ok) {
+        showFormMsg('error', (res && res.error) || 'Gagal menyimpan data.');
+        return;
+      }
+      var saved = res.saved || v.data;
+      if (res.dashboard) {
+        $('stateError').classList.remove('show');
+        applyDashboard(res.dashboard);
+        $('tableScroll').hidden = false;
+      }
+
+      // Data baru mungkin tidak tampak bila sedang ada filter aktif.
+      var outside = '';
+      if (S.filter.biller && S.filter.biller.toUpperCase() !== saved.biller.toUpperCase()) outside = ' Data ini tidak tampil di tabel karena filter biller sedang aktif.';
+      else if (S.filter.from && v.data.tanggal < S.filter.from) outside = ' Data ini tidak tampil di tabel karena berada di luar filter tanggal.';
+      else if (S.filter.to && v.data.tanggal > S.filter.to) outside = ' Data ini tidak tampil di tabel karena berada di luar filter tanggal.';
+
+      showFormMsg('ok', 'Tersimpan: ' + saved.biller + ' · IDPEL ' + saved.idpel + ' · ' + saved.tglText + '.' + outside);
+      toast('Data berhasil disimpan');
+
+      // Reset sebagian: biller & tanggal dipertahankan untuk input berikutnya.
+      $('idpel').value = '';
+      S.foto = null;
+      renderFotoPreview();
+      $('idpel').focus();
+    }).catch(function (err) {
+      setSaving(false);
+      showFormMsg('error', 'Gagal menyimpan: ' + (err && err.message ? err.message : String(err)));
+      toast('Gagal menyimpan data', true);
+    });
+  }
+
+  /* =====================================================================
+   *  EVENT
+   * ===================================================================== */
+  function bindEvents() {
+    $('form').addEventListener('submit', onSubmit);
+
+    // Thumbnail Drive yang gagal dimuat diganti tanda strip (tanpa handler inline).
+    $('tbody').addEventListener('error', function (ev) {
+      var t = ev.target;
+      if (t && t.tagName === 'IMG' && t.classList.contains('thumb') && t.parentNode) {
+        t.parentNode.innerHTML = '<span class="muted-dash">—</span>';
+      }
+    }, true);
+
+    $('idpel').addEventListener('input', function () {
+      var v = this.value.replace(/[^0-9A-Za-z]/g, '');
+      if (v !== this.value) this.value = v;
+      hideFormMsg();
+    });
+
+    $('fotoInput').addEventListener('change', function () {
+      handleFile(this.files && this.files[0]);
+    });
+    $('fotoRemove').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      S.foto = null;
+      $('fotoInput').value = '';
+      renderFotoPreview();
+    });
+
+    var dz = $('dropzone');
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('drag'); });
+    });
+    ['dragleave', 'dragend'].forEach(function (ev) {
+      dz.addEventListener(ev, function () { dz.classList.remove('drag'); });
+    });
+    dz.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+
+    function onFilterChange() {
+      S.filter.from = $('fFrom').value;
+      S.filter.to = $('fTo').value;
+      S.filter.biller = $('fBiller').value;
+      load();
+    }
+    $('fFrom').addEventListener('change', onFilterChange);
+    $('fTo').addEventListener('change', onFilterChange);
+    $('fBiller').addEventListener('change', onFilterChange);
+
+    $('btnReset').addEventListener('click', function () {
+      $('fFrom').value = '';
+      $('fTo').value = '';
+      $('fBiller').value = '';
+      S.filter = { from: '', to: '', biller: '' };
+      load();
+    });
+
+    $('btnLoadMore').addEventListener('click', function () {
+      S.limit += 200;
+      load({ keepLimit: true });
+    });
+
+    $('btnRetry').addEventListener('click', function () {
+      load();
+    });
+  }
+
+  /* =====================================================================
+   *  INIT
+   * ===================================================================== */
+  function init() {
+    var today = todayStr();
+    $('tanggal').max = today;
+    $('tanggal').value = today;
+    $('fFrom').max = today;
+    $('fTo').max = today;
+
+    if (!hasGAS()) {
+      $('statusChip').classList.add('demo');
+      $('statusText').textContent = 'Mode pratinjau (data contoh)';
+    }
+
+    bindEvents();
+    renderFotoPreview();
+    load();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
